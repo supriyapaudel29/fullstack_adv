@@ -22,9 +22,21 @@ Route::middleware('guest')->group(function () {
 // Protected routes (Only logged-in users)
 Route::middleware('auth')->group(function () {
 
+    // Course search route
+    Route::get('/courses/search', [CourseController::class, 'search'])
+        ->name('courses.search');
+
+    // Student data route (pagination and search)
+    Route::get('/students/data', [StudentController::class, 'data'])
+        ->name('students.data');
+
+    // Student resource routes
     Route::resource('students', StudentController::class);
 
+    // Course resource routes
     Route::resource('courses', CourseController::class);
 
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    // Logout route
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
 });

@@ -23,6 +23,31 @@ class CourseController extends Controller
         ]);
     }
 
+    // Search courses using Fetch API
+    public function search(Request $request)
+    {
+        // Get search term
+        $search = $request->query('search', '');
+
+        // Get logged-in user
+        $user = $request->user();
+
+        // Admin can search all courses
+        // Normal users can search only their own courses
+        $query = $user->role === 'admin'
+            ? Course::query()
+            : $user->courses();
+
+        // Search by course name
+        $courses = $query
+            ->where('name', 'like', '%' . $search . '%')
+            ->latest()
+            ->get();
+
+        // Return matching courses as JSON
+        return response()->json($courses);
+    }
+
     // Show create form
     public function create()
     {
