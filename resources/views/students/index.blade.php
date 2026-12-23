@@ -6,71 +6,118 @@
 
     <x-navbar />
 
-    <h1>Students List</h1>
+    <div class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
 
-    <x-alert />
+        {{-- Page Heading --}}
+        <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
-    <a href="{{ route('students.create') }}">Add New Student</a>
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">
+                    Students List
+                </h1>
 
-    <br><br>
+                <p class="mt-2 text-sm text-gray-500">
+                    View, search and manage registered students.
+                </p>
+            </div>
 
-    {{-- Student Search --}}
-    <div class="form-group">
-        <label for="student-search">Search Students</label>
+            <a
+                href="{{ route('students.create') }}"
+                class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+            >
+                + Add New Student
+            </a>
 
-        <input
-            type="search"
-            id="student-search"
-            placeholder="Search students..."
+        </div>
+
+        <x-alert />
+
+        {{-- Student Search --}}
+        <div class="mb-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+
+            <label
+                for="student-search"
+                class="mb-2 block text-sm font-semibold text-gray-700"
+            >
+                Search Students
+            </label>
+
+            <input
+                type="search"
+                id="student-search"
+                placeholder="Search by student name, email or phone..."
+                class="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm text-gray-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:max-w-md"
+            >
+
+        </div>
+
+        {{-- Student Table --}}
+        <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+
+            <div class="overflow-x-auto">
+
+                <table class="w-full min-w-[1000px] text-left text-sm">
+
+                    <thead class="bg-gray-100 text-xs uppercase tracking-wider text-gray-600">
+
+                        <tr>
+                            <th class="px-5 py-4 font-semibold">ID</th>
+                            <th class="px-5 py-4 font-semibold">Name</th>
+                            <th class="px-5 py-4 font-semibold">Email</th>
+                            <th class="px-5 py-4 font-semibold">Phone</th>
+                            <th class="px-5 py-4 font-semibold">Address</th>
+                            <th class="px-5 py-4 font-semibold">Date of Birth</th>
+                            <th class="px-5 py-4 font-semibold">Age</th>
+                            <th class="px-5 py-4 font-semibold">Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody
+                        id="student-table-body"
+                        class="divide-y divide-gray-200"
+                    >
+                        {{-- Students will be loaded using Fetch API --}}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        {{-- Student Pagination --}}
+        <div
+            id="student-pagination"
+            class="mt-6 flex flex-col items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:flex-row"
         >
-    </div>
 
-    <br>
+            <button
+                type="button"
+                id="student-previous"
+                disabled
+                class="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+                Previous
+            </button>
 
-    {{-- Student Table --}}
-    <table border="1" cellpadding="10">
+            <span
+                id="student-page"
+                class="text-sm font-medium text-gray-600"
+            >
+                Page 1
+            </span>
 
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Address</th>
-                <th>Date of Birth</th>
-                <th>Age</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
+            <button
+                type="button"
+                id="student-next"
+                disabled
+                class="rounded-lg border border-gray-300 px-5 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+                Next
+            </button>
 
-        <tbody id="student-table-body">
-            {{-- Students will be loaded using Fetch API --}}
-        </tbody>
-
-    </table>
-
-    <br>
-
-    {{-- Student Pagination --}}
-    <div id="student-pagination">
-
-        <button
-            type="button"
-            id="student-previous"
-            disabled
-        >
-            Previous
-        </button>
-
-        <span id="student-page">Page 1</span>
-
-        <button
-            type="button"
-            id="student-next"
-            disabled
-        >
-            Next
-        </button>
+        </div>
 
     </div>
 
@@ -151,7 +198,7 @@
 
                 studentTableBody.innerHTML = `
                     <tr>
-                        <td colspan="8">
+                        <td colspan="8" class="px-5 py-8 text-center text-red-600">
                             Unable to load students. Please try again.
                         </td>
                     </tr>
@@ -168,7 +215,9 @@
             if (data.students.length === 0) {
                 return `
                     <tr>
-                        <td colspan="8">No students found.</td>
+                        <td colspan="8" class="px-5 py-8 text-center text-gray-500">
+                            No students found.
+                        </td>
                     </tr>
                 `;
             }
@@ -177,20 +226,45 @@
             data.students.forEach(student => {
 
                 studentTableRows += `
-                    <tr>
-                        <td>${student.id}</td>
-                        <td>${student.name}</td>
-                        <td>${student.email}</td>
-                        <td>${student.phone}</td>
-                        <td>${student.address ?? ''}</td>
-                        <td>${student.date_of_birth ?? ''}</td>
-                        <td>${calculateAge(student.date_of_birth)}</td>
+                    <tr class="transition hover:bg-gray-50">
 
-                        <td>
-                            <a href="/students/${student.id}/edit">
+                        <td class="px-5 py-4 text-gray-600">
+                            ${student.id}
+                        </td>
+
+                        <td class="px-5 py-4 font-medium text-gray-800">
+                            ${student.name}
+                        </td>
+
+                        <td class="px-5 py-4 text-gray-600">
+                            ${student.email}
+                        </td>
+
+                        <td class="px-5 py-4 text-gray-600">
+                            ${student.phone}
+                        </td>
+
+                        <td class="px-5 py-4 text-gray-600">
+                            ${student.address ?? ''}
+                        </td>
+
+                        <td class="px-5 py-4 text-gray-600">
+                            ${student.date_of_birth ?? ''}
+                        </td>
+
+                        <td class="px-5 py-4 text-gray-600">
+                            ${calculateAge(student.date_of_birth)}
+                        </td>
+
+                        <td class="px-5 py-4">
+                            <a
+                                href="/students/${student.id}/edit"
+                                class="font-medium text-indigo-600 hover:text-indigo-800"
+                            >
                                 Edit
                             </a>
                         </td>
+
                     </tr>
                 `;
             });
